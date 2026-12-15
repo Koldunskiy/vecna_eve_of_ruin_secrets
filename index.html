@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2064%2064%27%3E%3Cdefs%3E%3CradialGradient%20id=%27g%27%20cx=%2750%25%27%20cy=%2750%25%27%20r=%2750%25%27%3E%3Cstop%20offset=%270%27%20stop-color=%27%23ff4040%27/%3E%3Cstop%20offset=%271%27%20stop-color=%27%237a0f1c%27/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect%20width=%2764%27%20height=%2764%27%20rx=%2714%27%20fill=%27%230b0710%27/%3E%3Cpath%20d=%27M32%206C20%206%2014%2016%2015%2027c1%207-3%2011-6%2015-3%205-4%2012-5%2018h56c-1-6-2-13-5-18-3-4-7-8-6-15C50%2016%2044%206%2032%206z%27%20fill=%27%231a1020%27%20stroke=%27%234a1a22%27%20stroke-width=%272%27/%3E%3Cellipse%20cx=%2732%27%20cy=%2728%27%20rx=%279%27%20ry=%2711%27%20fill=%27%23000%27/%3E%3Ccircle%20cx=%2736%27%20cy=%2727%27%20r=%274%27%20fill=%27url(%23g)%27/%3E%3C/svg%3E">
 <title>Векна: Накануне гибели - Древо тайн</title>
 <style>
 :root{--blood:#9b1c1c;--glow:#ff3b3b;--bone:#d9d0c1;--ink:#07060a;--violet:#6d3bb5}
@@ -104,19 +105,25 @@ button,.node,.pip{touch-action:manipulation}
 }
 
 @media (min-width:761px) and (orientation:landscape) and (min-height:521px){
- header{right:360px}
- h1{font-size:1.5rem}
- #hud{font-size:.8rem}
- #wheel{top:64px;left:0;right:auto;bottom:auto;width:calc(100vw - 360px);height:calc(100vh - 74px)}
- #bg{right:360px;-webkit-mask-image:linear-gradient(to right,#000 80%,transparent);mask-image:linear-gradient(to right,#000 80%,transparent)}
- #panel{top:70px;right:16px;bottom:auto;width:330px;max-height:calc(100vh - 150px);overflow:auto;padding:14px 16px}
- #panel h2{font-size:1.05rem}
- #panel .meta{font-size:.7rem;margin-bottom:8px}
- #panel p{font-size:.85rem;line-height:1.45;margin-bottom:10px}
- .pip{width:18px;height:18px}
- .act{padding:6px 12px;font-size:.75rem}
- #rests{left:auto;right:16px;bottom:16px;top:auto;flex-direction:row;gap:6px}
- #rests button{padding:6px 10px;font-size:.68rem;letter-spacing:.05em;white-space:nowrap}
+ html{font-size:13px}
+ header{right:300px;top:10px}
+ h1{font-size:1.25rem;letter-spacing:.3em}
+ #hud{top:10px;left:14px;font-size:.78rem}
+ #hud b{font-size:1.2rem;margin:0 4px}
+ #hud button{padding:0 8px;min-height:24px;font-size:.9rem}
+ #wheel{top:50px;left:0;right:auto;bottom:auto;width:calc(100vw - 300px);height:calc(100vh - 56px)}
+ #bg{right:300px;-webkit-mask-image:linear-gradient(to right,#000 80%,transparent);mask-image:linear-gradient(to right,#000 80%,transparent)}
+ #panel{top:50px;right:12px;bottom:auto;width:276px;max-height:calc(100vh - 110px);overflow:auto;padding:10px 12px}
+ #panel h2{font-size:1rem;margin-bottom:2px}
+ #panel .meta{font-size:.62rem;margin-bottom:6px;letter-spacing:.06em}
+ #panel p{font-size:.78rem;line-height:1.4;margin-bottom:8px}
+ .pip{width:14px;height:14px}
+ .pips{gap:8px}
+ .hint{font-size:.62rem}
+ .act{padding:4px 10px;font-size:.66rem;margin:2px 6px 2px 0}
+ #msg{font-size:.7rem}
+ #rests{left:auto;right:12px;bottom:12px;top:auto;flex-direction:row;gap:4px}
+ #rests button{padding:5px 8px;font-size:.6rem;letter-spacing:.03em;white-space:nowrap}
 }
 </style>
 </head>
@@ -212,10 +219,20 @@ function draw(){
     }else if(!learned(s)){
       el("text",{class:"cost",y:mobile?54:42},g).textContent=COST[s.c]===1?"1 тайна":"2 тайны";
     }
-    if(s.c===2&&!mobile){
+    if(!mobile){
       const cx=Math.cos(p.a),cy=Math.sin(p.a);
       const mid=Math.abs(cx)<.25;
-      el("text",{class:"lbl",x:cx*36,y:cy*36+(mid?(cy>0?14:-6):4),"text-anchor":mid?"middle":(cx>=0?"start":"end")},g).textContent=s.n;
+      const d=s.c===2?36:38;
+      let lines=[s.n];
+      if(s.c===1&&s.n.length>12&&s.n.includes(" ")){
+        const w=s.n.split(" ");let best=1,bd=1e9;
+        for(let k=1;k<w.length;k++){const a=w.slice(0,k).join(" ").length,b=w.slice(k).join(" ").length;if(Math.abs(a-b)<bd){bd=Math.abs(a-b);best=k}}
+        lines=[w.slice(0,best).join(" "),w.slice(best).join(" ")];
+      }
+      const n=lines.length;
+      const y0=mid?(cy>0?cy*d+14:cy*d-6-(n-1)*12):cy*d+4-(n-1)*6;
+      const t=el("text",{class:"lbl",x:cx*d,y:y0,"text-anchor":mid?"middle":(cx>=0?"start":"end")},g);
+      lines.forEach((ln,k)=>{const ts=el("tspan",{x:cx*d,dy:k?12:0},t);ts.textContent=ln});
     }
     g.addEventListener("click",()=>{st.sel=s.id;msg="";save();render()});
   }));
